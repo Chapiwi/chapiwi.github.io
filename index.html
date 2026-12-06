@@ -66,15 +66,14 @@
   .puff:nth-of-type(2){animation-delay:.7s}.puff:nth-of-type(3){animation-delay:1.4s}
   @keyframes puff{0%{opacity:.8;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-50px,-60px) scale(1.7)}}
 
-  .wagon{flex:none;position:relative;width:var(--w);height:calc(var(--photo-h) + 40px);margin-bottom:6px;
+  .wagon{flex:none;position:relative;width:auto;min-width:84px;height:auto;margin-bottom:6px;
     border-radius:8px 8px 5px 5px;border:2px solid rgba(255,255,255,.18);
     background:linear-gradient(180deg,var(--wc,#3a8f5b),color-mix(in srgb,var(--wc,#3a8f5b) 60%,#000));
-    padding:6px 6px 0;cursor:pointer;color:var(--cream);font-family:inherit;
+    padding:6px 6px 9px;cursor:pointer;color:var(--cream);font-family:inherit;
     animation:bob .5s ease-in-out infinite alternate;transition:filter .2s}
-  .wagon:hover{filter:brightness(1.18)}
-  .wagon::before{content:"";position:absolute;right:100%;top:62%;width:8px;height:4px;background:#6b7f75}
-  .wagon .frame{width:100%;height:var(--photo-h);border-radius:5px;overflow:hidden;background:#0a1a14;border:2px solid rgba(255,212,121,.85);display:grid;place-items:center;font-size:1.5rem}
-  .wagon .frame img{width:100%;height:100%;object-fit:contain;display:block}
+  .wagon .frame{display:flex;justify-content:center;align-items:center;width:auto;min-width:68px;min-height:var(--photo-h);
+    border-radius:5px;overflow:hidden;background:#0a1a14;border:2px solid rgba(255,212,121,.85);font-size:1.5rem}
+  .wagon .frame img{display:block;height:var(--photo-h);width:auto;max-width:220px;object-fit:contain}
   .wagon .tag{display:block;text-align:center;margin-top:3px;font-size:.58rem;letter-spacing:.14em;color:#fff3c4;text-transform:uppercase}
   .wagon .w{position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#2a3a33;border:2px dashed #cfd8d2;animation:spin .7s linear infinite}
   .wagon .w1{left:14px}.wagon .w2{right:14px}
@@ -138,7 +137,7 @@
   @keyframes eq{to{transform:scaleY(.35)}}
   .spotify iframe{display:block;width:100%;border:0;border-radius:12px}
   @media (max-width:760px){
-    :root{--w:88px;--photo-h:42px}
+    :root{--w:88px;--photo-h:64px}
     .wrap{width:min(94vw,620px);padding-top:14px}
     .grid{grid-template-columns:repeat(4,1fr);gap:9px}
     .day .icon{font-size:1.3rem}.day .label{font-size:.5rem;letter-spacing:.08em}
@@ -293,34 +292,45 @@ const LOCO_SVG=`
   <circle cx="22" cy="84" r="3" fill="#cfd8d2"/><circle cx="62" cy="84" r="3" fill="#cfd8d2"/>
   <text x="50" y="10" font-size="14">🎅</text>
 </svg>`;
-
-function renderTrain(){
-  const list=[...opened].sort((a,b)=>a-b);
-  const key=list.join(",");
-  if(key===renderedWagons) return;
-  renderedWagons=key;
-  train.innerHTML=LOCO_SVG;
-  list.forEach((day,i)=>{
-    const m=messages[day-1];
-    const w=document.createElement("button");
-    w.className="wagon";
-    w.style.setProperty("--wc",WAGON_COLORS[i%WAGON_COLORS.length]);
-    w.setAttribute("aria-label",`Wagon for day ${day}: ${m.title}`);
-    const frame=document.createElement("span");
-    frame.className="frame";
-    const img=new Image();
-    img.alt=m.title;
-    img.onerror=()=>{frame.textContent=m.icon;};
-    img.src=imageFor(day);
-    frame.appendChild(img);
-    const tag=document.createElement("span");
-    tag.className="tag";
-    tag.textContent=`Day ${day}`;
-    w.append(frame,tag);
-    w.insertAdjacentHTML("beforeend",'<i class="w w1"></i><i class="w w2"></i>');
-    w.addEventListener("click",()=>openDay(day));
-    train.appendChild(w);
-  });
+  
+  function fitTrain(){
+    const width=train.scrollWidth;
+    train.style.setProperty("--train-w",width+"px");
+    train.style.animationDuration=Math.max(10,(window.innerWidth+width)/TRAIN_SPEED)+"s";
+  }
+  
+  function renderTrain(){
+    const list=[...opened].sort((a,b)=>a-b);
+    const key=list.join(",");
+    if(key===renderedWagons) return;
+    renderedWagons=key;
+    train.innerHTML=LOCO_SVG;
+    list.forEach((day,i)=>{
+      const m=messages[day-1];
+      const w=document.createElement("button");
+      w.className="wagon";
+      w.style.setProperty("--wc",WAGON_COLORS[i%WAGON_COLORS.length]);
+      w.setAttribute("aria-label",`Wagon for day ${day}: ${m.title}`);
+      const frame=document.createElement("span");
+      frame.className="frame";
+      const img=new Image();
+      img.alt=m.title;
+      img.onload=fitTrain;
+      img.onerror=()=>{frame.textContent=m.icon;fitTrain();};
+      img.src=imageFor(day);
+      frame.appendChild(img);
+      const tag=document.createElement("span");
+      tag.className="tag";
+      tag.textContent=`${day}. nap`;
+      w.append(frame,tag);
+      w.insertAdjacentHTML("beforeend",'<i class="w w1"></i><i class="w w2"></i>');
+      w.addEventListener("click",()=>openDay(day));
+      train.appendChild(w);
+    });
+    train.style.animation="none"; void train.offsetWidth;
+    train.style.animation="ride 20s linear infinite";
+    fitTrain();
+  }
   const width=train.scrollWidth;
   train.style.setProperty("--train-w",width+"px");
   const dist=window.innerWidth+width;
