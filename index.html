@@ -136,6 +136,21 @@
   .spotify .eq i:nth-child(3){height:8px;animation-delay:.4s}
   @keyframes eq{to{transform:scaleY(.35)}}
   .spotify iframe{display:block;width:100%;border:0;border-radius:12px}
+
+  .reel{display:none;margin-top:26px;padding:14px;border-radius:18px;text-align:center;
+    border:1px solid rgba(255,158,196,.3);
+    background:linear-gradient(160deg,rgba(255,158,196,.12),rgba(255,212,121,.07));
+    box-shadow:0 0 34px rgba(255,158,196,.12)}
+  .reel.show{display:block}
+  .reel .label{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--pink)}
+  .reel .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+  .reel .eq i{width:3px;background:var(--gold);border-radius:2px;animation:eq 1s ease-in-out infinite alternate}
+  .reel .eq i:nth-child(1){height:5px}
+  .reel .eq i:nth-child(2){height:12px;animation-delay:.2s}
+  .reel .eq i:nth-child(3){height:8px;animation-delay:.4s}
+  .reel iframe{display:block;width:100%;max-width:360px;height:600px;margin:0 auto;border:0;border-radius:14px;background:#000}
+  .reel a{display:inline-block;margin-top:12px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px dashed rgba(255,212,121,.5)}
+
   @media (max-width:760px){
     :root{--w:88px;--photo-h:64px}
     .wrap{width:min(94vw,620px);padding-top:14px}
@@ -143,6 +158,7 @@
     .day .icon{font-size:1.3rem}.day .label{font-size:.5rem;letter-spacing:.08em}
     .modal{padding:34px 22px 26px}
     .scene{height:160px}.loco{width:104px;height:81px}
+    .reel iframe{height:560px}
   }
   @media (max-width:380px){.grid{gap:7px}.day .label{display:none}}
   @media (prefers-reduced-motion:reduce){.train,.sleepers,.wheel-s,.puff,.wagon,.wagon .w{animation:none}.train{transform:translateX(10px)}}
@@ -190,13 +206,18 @@
     </div>
     <div class="signature" id="modalSignature">— szeretlek, legyen szép napod</div>
     <div class="tiny">és remélem hamarosan találkozunk</div>
+    <div class="reel" id="modalReel">
+      <div class="label"><span class="eq"><i></i><i></i><i></i></span>A mai reel</div>
+    </div>
   </div>
 </div>
 
 <script>
 /* ===== CUSTOMIZE HERE =====
    Photos: put them in an "images" folder as day-1.jpg ... day-24.jpg
-   or set image:"images/whatever.jpg" on a message. */
+   or set image:"images/whatever.jpg" on a message.
+   Spotify: spotify:"https://open.spotify.com/track/..."
+   Instagram reel: reel:"https://www.instagram.com/reel/XXXXXXXXXXX/" */
 const START_DATE = new Date(2026, 11, 1);
 const UNLOCK_ALL = false;
 const SIGNATURE = "— szeretlek, legyen szép napod";
@@ -237,6 +258,7 @@ const modalDay=$("modalDay"), modalIcon=$("modalIcon"), modalTitle=$("modalTitle
       modalText=$("modalText"), modalSignature=$("modalSignature"), modalImage=$("modalImage"),
       openedCount=$("openedCount"), statusText=$("statusText");
 const modalSpotify=$("modalSpotify");
+const modalReel=$("modalReel");
 
 function spotifyEmbed(url){
   const m=/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/.exec(url||"");
@@ -256,6 +278,34 @@ function showSpotify(url){
   modalSpotify.appendChild(f);
   modalSpotify.classList.add("show");
 }
+
+function reelEmbed(url){
+  const m=/instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(reels?|p|tv)\/([A-Za-z0-9_-]+)/.exec(url||"");
+  if(!m) return null;
+  const kind=m[1]==="reels"?"reel":m[1];
+  return {src:`https://www.instagram.com/${kind}/${m[2]}/embed`, link:`https://www.instagram.com/${kind}/${m[2]}/`};
+}
+
+function clearReel(){
+  modalReel.classList.remove("show");
+  modalReel.querySelector("iframe")?.remove();
+  modalReel.querySelector("a")?.remove();
+}
+
+function showReel(url){
+  clearReel();
+  const e=reelEmbed(url);
+  if(!e) return;
+  const f=document.createElement("iframe");
+  f.src=e.src; f.loading="lazy"; f.title="Instagram reel"; f.allowFullscreen=true;
+  f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";
+  const a=document.createElement("a");
+  a.href=e.link; a.target="_blank"; a.rel="noopener noreferrer";
+  a.textContent="Megnyitás Instagramon ↗";
+  modalReel.append(f,a);
+  modalReel.classList.add("show");
+}
+
 const STORAGE_KEY="cozy-advent-opened-v1";
 let opened=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
 let renderedWagons="";
@@ -294,47 +344,47 @@ const LOCO_SVG=`
   <text x="50" y="10" font-size="14">🎅</text>
 </svg>`;
 
-  function fitTrain(){
-    const width=train.scrollWidth;
-    train.style.setProperty("--train-w",width+"px");
-    train.style.animationDuration=Math.max(10,(window.innerWidth+width)/TRAIN_SPEED)+"s";
-  }
+function fitTrain(){
+  const width=train.scrollWidth;
+  train.style.setProperty("--train-w",width+"px");
+  train.style.animationDuration=Math.max(10,(window.innerWidth+width)/TRAIN_SPEED)+"s";
+}
 
-  function renderTrain(){
-    const list=[...opened].sort((a,b)=>a-b);
-    const key=list.join(",");
-    if(key===renderedWagons) return;
-    renderedWagons=key;
-    train.innerHTML=LOCO_SVG;
-    list.forEach((day,i)=>{
-      const m=messages[day-1];
-      const w=document.createElement("button");
-      w.className="wagon";
-      w.style.setProperty("--wc",WAGON_COLORS[i%WAGON_COLORS.length]);
-      w.setAttribute("aria-label",`Wagon for day ${day}: ${m.title}`);
-      const frame=document.createElement("span");
-      frame.className="frame";
-      const img=new Image();
-      img.alt=m.title;
-      img.onload=()=>{
-        frame.style.width=`calc(var(--photo-h) * ${img.naturalWidth/img.naturalHeight})`;
-        fitTrain();
-      };
-      img.onerror=()=>{frame.textContent=m.icon;fitTrain();};
-      img.src=imageFor(day);
-      frame.appendChild(img);
-      const tag=document.createElement("span");
-      tag.className="tag";
-      tag.textContent=`${day}. nap`;
-      w.append(frame,tag);
-      w.insertAdjacentHTML("beforeend",'<i class="w w1"></i><i class="w w2"></i>');
-      w.addEventListener("click",()=>openDay(day));
-      train.appendChild(w);
-    });
-    train.style.animation="none"; void train.offsetWidth;
-    train.style.animation="ride 20s linear infinite";
-    fitTrain();
-  }
+function renderTrain(){
+  const list=[...opened].sort((a,b)=>a-b);
+  const key=list.join(",");
+  if(key===renderedWagons) return;
+  renderedWagons=key;
+  train.innerHTML=LOCO_SVG;
+  list.forEach((day,i)=>{
+    const m=messages[day-1];
+    const w=document.createElement("button");
+    w.className="wagon";
+    w.style.setProperty("--wc",WAGON_COLORS[i%WAGON_COLORS.length]);
+    w.setAttribute("aria-label",`Wagon for day ${day}: ${m.title}`);
+    const frame=document.createElement("span");
+    frame.className="frame";
+    const img=new Image();
+    img.alt=m.title;
+    img.onload=()=>{
+      frame.style.width=`calc(var(--photo-h) * ${img.naturalWidth/img.naturalHeight})`;
+      fitTrain();
+    };
+    img.onerror=()=>{frame.textContent=m.icon;fitTrain();};
+    img.src=imageFor(day);
+    frame.appendChild(img);
+    const tag=document.createElement("span");
+    tag.className="tag";
+    tag.textContent=`${day}. nap`;
+    w.append(frame,tag);
+    w.insertAdjacentHTML("beforeend",'<i class="w w1"></i><i class="w w2"></i>');
+    w.addEventListener("click",()=>openDay(day));
+    train.appendChild(w);
+  });
+  train.style.animation="none"; void train.offsetWidth;
+  train.style.animation="ride 20s linear infinite";
+  fitTrain();
+}
 
 function render(){
   grid.innerHTML="";
@@ -343,10 +393,11 @@ function render(){
     const date=new Date(start); date.setDate(start.getDate()+day-1);
     const unlocked=canOpen(day), isToday=date.getTime()===today.getTime();
     const btn=document.createElement("button");
-    btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
+    btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");
+    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
     btn.innerHTML=`<span class="shine"></span><span class="num">${String(day).padStart(2,"0")}</span>
       <span class="icon">${unlocked?messages[day-1].icon:"🔒"}</span>
-      <span class="label">${isToday?"mai ablak":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
+      <span class="label">${isToday?"today":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
     if(unlocked) btn.addEventListener("click",()=>openDay(day));
     grid.appendChild(btn);
   }
@@ -368,6 +419,7 @@ function openDay(day){
   modalImage.alt=m.title;
   modalImage.src=imageFor(day);
   showSpotify(m.spotify);
+  showReel(m.reel);
   overlay.classList.add("open");
   document.body.style.overflow="hidden";
   if(!opened.includes(day)){
@@ -382,6 +434,7 @@ function closeModal(){
   document.body.style.overflow="";
   modalSpotify.classList.remove("show");
   modalSpotify.querySelector("iframe")?.remove();
+  clearReel();
 }
 closeBtn.addEventListener("click",closeModal);
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
