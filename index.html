@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Little Advent Calendar For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#07120f;
+    --night-2:#0b1c16;
+    --panel:#10271e;
+    --panel-light:#17362a;
+    --green:#8ef0b0;
+    --green-dim:#4fae76;
+    --gold:#ffd479;
+    --pink:#ff9ec4;
+    --cream:#f4f1df;
+    --muted:#9cb9aa;
+    --line:rgba(142,240,176,.18);
+    --shadow:0 24px 70px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--cream);
+    font-family:"DM Mono", monospace;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(79,174,118,.18), transparent 28%),
+      radial-gradient(circle at 84% 8%, rgba(255,158,196,.1), transparent 24%),
+      radial-gradient(circle at 50% 110%, rgba(255,212,121,.08), transparent 30%),
+      var(--night);
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(244,241,223,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 18%, rgba(142,240,176,.55) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 42% 68%, rgba(255,212,121,.45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 54%, rgba(244,241,223,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 12% 82%, rgba(142,240,176,.4) 50%, transparent 51%);
+    background-size:340px 340px;
+    opacity:.8;
+    z-index:0;
+  }
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .wrap{position:relative;z-index:2;width:min(1120px,92vw);margin:0 auto;padding:32px 0 70px}
+  header{text-align:center;padding:36px 0 28px;position:relative}
+  .ornament{font-size:1.25rem;color:var(--gold);letter-spacing:.45em;margin-bottom:16px;text-shadow:0 0 18px rgba(255,212,121,.55)}
+  h1{
+    font-family:"Fraunces",serif;
+    font-size:clamp(2.3rem,7vw,5.4rem);
+    line-height:.96;
+    margin:0;
+    letter-spacing:-.045em;
+    color:var(--cream);
+    text-shadow:0 0 38px rgba(142,240,176,.18);
+  }
+  h1 span{color:var(--green);font-style:italic}
+  .subtitle{max-width:580px;margin:20px auto 0;color:var(--muted);font-size:.95rem;line-height:1.8}
+  .status{
+    display:inline-flex;align-items:center;gap:10px;margin-top:24px;
+    padding:10px 16px;border:1px solid var(--line);border-radius:999px;
+    background:rgba(16,39,30,.7);backdrop-filter:blur(8px);
+    font-size:.78rem;color:var(--green);letter-spacing:.08em;text-transform:uppercase;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+  .calendar-header{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:42px 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .calendar-header h2{font-family:"Fraunces",serif;font-size:1.55rem;margin:0;letter-spacing:-.02em}
+  .progress{font-size:.74rem;color:var(--muted);text-align:right;line-height:1.7}
+  .progress strong{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .day{
+    position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(155deg,rgba(23,54,42,.85),rgba(10,26,20,.92));
+    color:var(--cream);cursor:pointer;overflow:hidden;padding:0;font-family:inherit;
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+    box-shadow:0 8px 20px rgba(0,0,0,.16);
+  }
+  .day:hover:not(.locked){transform:translateY(-4px);border-color:rgba(142,240,176,.52);box-shadow:0 16px 30px rgba(0,0,0,.3),0 0 24px rgba(142,240,176,.1)}
+  .day:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .day .shine{position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,rgba(142,240,176,.14),transparent 40%);pointer-events:none}
+  .day .num{position:absolute;top:10px;left:12px;font-size:.68rem;color:var(--muted);letter-spacing:.08em}
+  .day .icon{position:absolute;inset:0;display:grid;place-items:center;font-size:1.55rem;padding-top:9px}
+  .day .label{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:.59rem;text-transform:uppercase;letter-spacing:.13em;color:var(--green-dim)}
+  .day.locked{cursor:not-allowed;background:linear-gradient(155deg,rgba(15,34,27,.7),rgba(7,18,15,.9));border-color:rgba(156,185,170,.1)}
+  .day.locked .icon{opacity:.28;filter:grayscale(1)}
+  .day.locked .label{color:#567064}
+  .day.today{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,212,121,.3),0 0 28px rgba(255,212,121,.16)}
+  .day.today .label{color:var(--gold)}
+  .day.opened{border-color:rgba(255,158,196,.3)}
+  .day.opened .icon{color:var(--pink)}
+  .day.opened::after{content:"";position:absolute;top:9px;right:10px;width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 9px var(--pink)}
+  .footer{text-align:center;color:#6f8c7e;font-size:.7rem;line-height:2;margin-top:44px}
+  .footer .heart{color:var(--pink)}
+  /* Modal */
+  .overlay{
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+    background:rgba(2,8,6,.82);backdrop-filter:blur(10px);
+    opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
+  }
+  .overlay.open{opacity:1;visibility:visible}
+  .modal{
+    width:min(560px,100%);position:relative;border:1px solid rgba(142,240,176,.3);
+    border-radius:20px;padding:38px 34px 32px;text-align:center;
+    background:
+      radial-gradient(circle at 50% 0%,rgba(142,240,176,.14),transparent 50%),
+      linear-gradient(160deg,#153329,#0a2119);
+    box-shadow:var(--shadow),0 0 60px rgba(142,240,176,.1);
+    transform:translateY(16px) scale(.98);transition:transform .3s ease;
+  }
+  .overlay.open .modal{transform:none}
+  .modal .day-tag{font-size:.7rem;color:var(--gold);letter-spacing:.28em;text-transform:uppercase}
+  .modal .big-icon{font-size:2.8rem;margin:16px 0 10px;filter:drop-shadow(0 0 18px rgba(255,212,121,.22))}
+  .modal h3{font-family:"Fraunces",serif;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;margin:0 0 18px;color:var(--cream)}
+  .modal p{font-family:"Fraunces",serif;font-size:1.15rem;line-height:1.75;color:#dfe8df;margin:0;white-space:pre-line}
+  .modal .signature{margin-top:24px;font-family:"DM Mono",monospace;font-size:.72rem;letter-spacing:.1em;color:var(--pink)}
+  .close{
+    position:absolute;top:12px;right:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;
+    transition:color .2s,border-color .2s,transform .2s;
+  }
+  .close:hover{color:var(--cream);border-color:rgba(142,240,176,.5);transform:rotate(90deg)}
+  .modal .tiny{margin-top:22px;font-family:"DM Mono",monospace;font-size:.62rem;color:#749183;letter-spacing:.06em}
+  .heart-float{position:fixed;pointer-events:none;z-index:30;font-size:18px;animation:floatUp 1.4s ease-out forwards}
+  @keyframes floatUp{to{transform:translate(var(--dx),-110px) rotate(var(--rot));opacity:0}}
+  @media (max-width:760px){
+    .wrap{width:min(94vw,620px);padding-top:14px}
+    header{padding:20px 0 10px}
+    .grid{grid-template-columns:repeat(4,1fr);gap:9px}
+    .calendar-header{margin-top:30px}
+    .day{border-radius:11px}
+    .day .icon{font-size:1.3rem}
+    .day .label{font-size:.5rem;letter-spacing:.08em}
+    .modal{padding:34px 22px 26px}
+  }
+  @media (max-width:380px){.grid{gap:7px}.day .label{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main class="wrap">
+  <header>
+    <div class="ornament">✦ · ✦ · ✦</div>
+    <h1>A Little <span>Advent</span><br>For You</h1>
+    <p class="subtitle">Twenty-four tiny moments, one for each day. Open a new one every morning and remember how loved you are.</p>
+    <div class="status"><span class="dot"></span><span id="statusText">Loading the stars…</span></div>
+  </header>
+
+  <div class="calendar-header">
+    <h2>December</h2>
+    <div class="progress"><strong><span id="openedCount">0</span> / 24</strong> little notes opened</div>
+  </div>
+
+  <section class="grid" id="grid" aria-label="Advent calendar"></section>
+
+  <footer class="footer">
+    Made with midnight patience and a lot of <span class="heart">♥</span><br>
+    One day at a time, until Christmas.
+  </footer>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="close" id="closeBtn" aria-label="Close message">✕</button>
+    <div class="day-tag" id="modalDay">Day 1</div>
+    <div class="big-icon" id="modalIcon">☕</div>
+    <h3 id="modalTitle">A small note</h3>
+    <p id="modalText"></p>
+    <div class="signature" id="modalSignature">— always yours</div>
+    <div class="tiny">come back tomorrow for another one</div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   CUSTOMIZE HERE
+   Change the year/start date and the messages.
+   Each message needs: icon, title, text.
+   ───────────────────────────────────────────── */
+const START_DATE = new Date(2026, 11, 1); // 1 December 2026
+const UNLOCK_ALL = false; // set true to preview every day
+const SIGNATURE = "— always yours";
+
+const messages = [
+  {icon:"☕", title:"The first little thing", text:"I hope today feels soft. Like the first sip of something warm, or waking up before your alarm and realizing you can stay in bed a little longer. You deserve gentle days."},
+  {icon:"🌙", title:"You are my favorite quiet", text:"Some people make noise everywhere they go. You make the world feel quieter in the best way. Being next to you feels like coming home and finding the light left on."},
+  {icon:"🍂", title:"Ordinary magic", text:"You have this way of making normal moments feel important. A walk. A silly joke. Sitting in comfortable silence. I notice all of it. I keep all of it."},
+  {icon:"🕯️", title:"A tiny reminder", text:"If today is heavy, you do not have to carry it perfectly. You can be tired. You can be unsure. You can just be. I am still here, and I am still so glad it is you."},
+  {icon:"❄️", title:"My favorite person", text:"I hope you know that you are not just someone I love. You are someone I like. Your laugh, your opinions, the way you get excited about small things. I like all of you."},
+  {icon:"⭐", title:"You shine, obviously", text:"You are the kind of person who makes other people feel seen. That is rare. I hope today someone makes you feel just as seen as you make everyone else feel."},
+  {icon:"🧣", title:"Warmth", text:"If I could wrap up a feeling and give it to you, it would be this: safety, warmth, and the knowledge that someone is thinking of you right now. That someone is me. Obviously."},
+  {icon:"🍫", title:"A sweet thought", text:"You deserve the good piece of chocolate. The warm blanket. The window seat. The last slice. Do not let anyone convince you otherwise, including yourself."},
+  {icon:"🌌", title:"Across the distance", text:"Even when we are apart, there is a little thread between us. I tug on it sometimes. It says: I hope she is okay. I hope she knows. I hope she is smiling."},
+  {icon:"🎧", title:"Our kind of quiet", text:"I love the version of silence we have. Not the awkward kind. The kind where I can hear you breathing and think, oh. This is what peace sounds like."},
+  {icon:"🌿", title:"Slow growth", text:"You are becoming more yourself every day, and it is beautiful to watch. Not because you need to change. Because you keep choosing to grow. I am proud of you."},
+  {icon:"💌", title:"A letter, sort of", text:"If I wrote you a letter every day, they would all say the same thing in different ways: I am so lucky. I am so proud. I am so in love with the person you are."},
+  {icon:"🫶", title:"A soft place", text:"I want to be a soft place for you. Not a place where you have to be impressive or funny or fine. Just a place where you can put everything down for a while."},
+  {icon:"🌠", title:"Make a wish", text:"Close your eyes for a second. Think of something you really want. Now imagine me standing next to you, hoping for it too. Because I am. Always."},
+  {icon:"🧸", title:"Hug, delivered", text:"Consider this a hug that arrives exactly when you need it. The kind where you sink into it and forget what you were worried about for a minute. I have got you."},
+  {icon:"🍪", title:"The little things", text:"You are made of a thousand tiny wonderful things. The way you text. The way you care. The face you make when you are thinking. I could write a book about it."},
+  {icon:"🌨️", title:"A snowy thought", text:"I hope December is kind to you. I hope it brings you warm drinks, good sleep, and at least one moment where you look around and think, wow, I am happy."},
+  {icon:"✨", title:"Just because", text:"There is no occasion for this message. No reason except that I wanted you to open it and feel a little more loved than you did a second ago. Did it work?"},
+  {icon:"🕰️", title:"Time well spent", text:"Every hour with you is an hour I would choose again. Even the boring ones. Especially the boring ones. Those are my favorite, actually."},
+  {icon:"🌹", title:"Something beautiful", text:"You are not a prize to be won or a mystery to solve. You are a whole person, and I am grateful you let me know you. That is the real gift."},
+  {icon:"🔔", title:"Almost there", text:"Can you hear the bells yet? I can. Not because it is almost Christmas. Because something in me rings every time I think about seeing you again."},
+  {icon:"🎁", title:"You are the present", text:"I could wrap up something shiny, but honestly, the best thing I have is getting to love you. That is not a line. It is just true."},
+  {icon:"🕊️", title:"A wish for you", text:"I hope you always feel free to be exactly who you are with me. No performance. No shrinking. Just you, in all your strange and wonderful glory."},
+  {icon:"❤️", title:"Merry Christmas, my love", text:"Twenty-four little notes later, the message is still the same. You are my favorite person, my softest thought, and my very best part of every day. Merry Christmas."}
+];
+/* ───────────────────────────────────────────── */
+
+const grid = document.getElementById("grid");
+const overlay = document.getElementById("overlay");
+const closeBtn = document.getElementById("closeBtn");
+const modalDay = document.getElementById("modalDay");
+const modalIcon = document.getElementById("modalIcon");
+const modalTitle = document.getElementById("modalTitle");
+const modalText = document.getElementById("modalText");
+const modalSignature = document.getElementById("modalSignature");
+const openedCount = document.getElementById("openedCount");
+const statusText = document.getElementById("statusText");
+const STORAGE_KEY = "cozy-advent-opened-v1";
+let opened = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+function startOfDay(d){return new Date(d.getFullYear(), d.getMonth(), d.getDate());}
+function daysSinceStart(){
+  const now = startOfDay(new Date());
+  return Math.floor((now - startOfDay(START_DATE)) / 86400000);
+}
+function unlockedCount(){return Math.min(24, Math.max(0, daysSinceStart() + 1));}
+function canOpen(day){return UNLOCK_ALL || day <= unlockedCount();}
+
+function updateStatus(){
+  const n = unlockedCount();
+  if (UNLOCK_ALL) return statusText.textContent = "Preview mode — every day is open";
+  if (daysSinceStart() < 0) return statusText.textContent = "The calendar begins on December 1st";
+  if (n >= 24) return statusText.textContent = "All 24 notes are open — Merry Christmas ♥";
+  statusText.textContent = `Day ${n} is waiting for you`;
+}
+
+function render(){
+  grid.innerHTML = "";
+  const n = unlockedCount();
+  const today = startOfDay(new Date());
+  const start = startOfDay(START_DATE);
+  for (let day=1; day<=24; day++){
+    const date = new Date(start); date.setDate(start.getDate()+day-1);
+    const unlocked = canOpen(day);
+    const isToday = date.getTime() === today.getTime();
+    const btn = document.createElement("button");
+    btn.className = "day" + (unlocked ? "" : " locked") + (isToday ? " today" : "") + (opened.includes(day) ? " opened" : "");
+    btn.setAttribute("aria-label", unlocked ? `Open day ${day}` : `Day ${day} is locked`);
+    btn.innerHTML = `
+      <span class="shine"></span>
+      <span class="num">${String(day).padStart(2,"0")}</span>
+      <span class="icon">${unlocked ? messages[day-1].icon : "🔒"}</span>
+      <span class="label">${isToday ? "today" : unlocked ? (opened.includes(day) ? "opened" : "open me") : "locked"}</span>`;
+    if (unlocked) btn.addEventListener("click", () => openDay(day));
+    grid.appendChild(btn);
+  }
+  openedCount.textContent = opened.length;
+  updateStatus();
+}
+
+function openDay(day){
+  const m = messages[day-1];
+  modalDay.textContent = `Day ${String(day).padStart(2,"0")}`;
+  modalIcon.textContent = m.icon;
+  modalTitle.textContent = m.title;
+  modalText.textContent = m.text;
+  modalSignature.textContent = SIGNATURE;
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (!opened.includes(day)){
+    opened.push(day);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(opened));
+    render();
+    burstHearts();
+  }
+  setTimeout(()=>closeBtn.focus(), 60);
+}
+
+function closeModal(){
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+closeBtn.addEventListener("click", closeModal);
+overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+function burstHearts(){
+  const icons = ["♥","✦","❤","✧","♡"];
+  for(let i=0;i<18;i++){
+    const el = document.createElement("span");
+    el.className = "heart-float";
+    el.textContent = icons[Math.floor(Math.random()*icons.length)];
+    el.style.left = (45 + Math.random()*10) + "%";
+    el.style.top = (46 + Math.random()*8) + "%";
+    el.style.color = Math.random() > .5 ? "#ff9ec4" : "#ffd479";
+    el.style.setProperty("--dx", (Math.random()*220-110) + "px");
+    el.style.setProperty("--rot", (Math.random()*120-60) + "deg");
+    el.style.animationDelay = (Math.random()*.25) + "s";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1800);
+  }
+}
+
+/* Snowfall */
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+let flakes = [];
+function sizeCanvas(){
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+  canvas.style.width = innerWidth+"px";
+  canvas.style.height = innerHeight+"px";
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+function makeFlakes(){
+  const count = Math.min(100, Math.floor(innerWidth/14));
+  flakes = Array.from({length:count}, () => ({
+    x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+    r: Math.random()*2+0.6, speed: Math.random()*.45+.18,
+    drift: Math.random()*.4-.2, alpha: Math.random()*.5+.2
+  }));
+}
+function snow(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const f of flakes){
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(220,245,228,${f.alpha})`;
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    ctx.fill();
+    f.y += f.speed; f.x += f.drift;
+    if(f.y > innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth;}
+    if(f.x > innerWidth+4)f.x=-4;
+    if(f.x < -4)f.x=innerWidth+4;
+  }
+  requestAnimationFrame(snow);
+}
+sizeCanvas(); makeFlakes(); snow();
+addEventListener("resize", ()=>{sizeCanvas();makeFlakes();});
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
