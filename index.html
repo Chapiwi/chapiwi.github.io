@@ -74,7 +74,7 @@
   .wagon:hover{filter:brightness(1.18)}
   .wagon::before{content:"";position:absolute;right:100%;top:62%;width:8px;height:4px;background:#6b7f75}
   .wagon .frame{width:100%;height:var(--photo-h);border-radius:5px;overflow:hidden;background:#0a1a14;border:2px solid rgba(255,212,121,.85);display:grid;place-items:center;font-size:1.5rem}
-  .wagon .frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .wagon .frame img{width:100%;height:100%;object-fit:contain;display:block}
   .wagon .tag{display:block;text-align:center;margin-top:3px;font-size:.58rem;letter-spacing:.14em;color:#fff3c4;text-transform:uppercase}
   .wagon .w{position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#2a3a33;border:2px dashed #cfd8d2;animation:spin .7s linear infinite}
   .wagon .w1{left:14px}.wagon .w2{right:14px}
@@ -114,7 +114,7 @@
   .overlay.open .modal{transform:none}
   .day-tag{font-size:.7rem;color:var(--gold);letter-spacing:.28em;text-transform:uppercase}
   .big-icon{font-size:2.8rem;margin:16px 0 10px}
-  .photo{display:none;width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin:6px 0 20px;border:1px solid rgba(255,212,121,.35);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .photo{display:none;width:auto;max-width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:14px;margin:6px auto 20px;border:1px solid rgba(255,212,121,.35);box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .photo.show{display:block}
   .modal h3{font-family:"Fraunces",serif;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;margin:0 0 18px}
   .modal p{font-family:"Fraunces",serif;font-size:1.15rem;line-height:1.75;color:#dfe8df;margin:0;white-space:pre-line}
@@ -124,6 +124,19 @@
   .close:hover{color:var(--cream);border-color:rgba(142,240,176,.5);transform:rotate(90deg)}
   .heart-float{position:fixed;pointer-events:none;z-index:30;font-size:18px;animation:floatUp 1.4s ease-out forwards}
   @keyframes floatUp{to{transform:translate(var(--dx),-110px) rotate(var(--rot));opacity:0}}
+  .spotify{display:none;margin-top:24px;padding:14px 14px 12px;border-radius:18px;text-align:left;
+  border:1px solid rgba(142,240,176,.3);
+  background:linear-gradient(160deg,rgba(142,240,176,.12),rgba(255,158,196,.08));
+  box-shadow:0 0 34px rgba(142,240,176,.14), inset 0 0 0 1px rgba(255,255,255,.03)}
+  .spotify.show{display:block}
+  .spotify .label{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--green)}
+  .spotify .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+  .spotify .eq i{width:3px;background:var(--pink);border-radius:2px;animation:eq 1s ease-in-out infinite alternate}
+  .spotify .eq i:nth-child(1){height:5px}
+  .spotify .eq i:nth-child(2){height:12px;animation-delay:.2s}
+  .spotify .eq i:nth-child(3){height:8px;animation-delay:.4s}
+  @keyframes eq{to{transform:scaleY(.35)}}
+  .spotify iframe{display:block;width:100%;border:0;border-radius:12px}
   @media (max-width:760px){
     :root{--w:88px;--photo-h:42px}
     .wrap{width:min(94vw,620px);padding-top:14px}
@@ -141,7 +154,7 @@
 <main class="wrap">
   <header>
     <div class="ornament">✦ · ✦ · ✦</div>
-    <h1>Adventi<span>Kalendárium</span><br></h1>
+    <h1>Adventi <span>Kalendárium</span><br></h1>
     <p class="subtitle">A dizájnhoz sajnos nem igazán értek és webprogramozás tantárgyam csak a következő félévben lesz szóval nem mondom, hogy én egyedül de közösen az AI-jal csináltunk neked egy személyreszabott adventi kalendáriumot.❤️</p>
     <div class="status"><span class="dot"></span><span id="statusText">Loading the stars…</span></div>
   </header>
@@ -171,8 +184,11 @@
     <div class="day-tag" id="modalDay">1. nap</div>
     <div class="big-icon" id="modalIcon">☕</div>
     <img class="photo" id="modalImage" alt="">
-    <h3 id="modalTitle">small note</h3>
+    <h3 id="modalTitle">❤️</h3>
     <p id="modalText"></p>
+    <div class="spotify" id="modalSpotify">
+      <div class="label"><span class="eq"><i></i><i></i><i></i></span>Ez is rád emlékeztet</div>
+    </div>
     <div class="signature" id="modalSignature">— szeretlek, legyen szép napod</div>
     <div class="tiny">és remélem hamarosan találkozunk</div>
   </div>
@@ -189,11 +205,11 @@ const TRAIN_SPEED = 80; // pixels per second (lower = slower)
 
 const messages = [
   {icon:"☕", title:"Szia szívem", text:"Hihi itt még nem is voltunk együtt de már elpirultam tőled. Arra gondoltam, hogy alapvetően a képről írnék minden nap neked alkalmanként meglepetésekkel."},
-  {icon:"🌙", title:"Imádlak", text:"Eeeee"},
-  {icon:"🍂", title:"❤️❤️❤️❤️❤️", text:"You have this way of making normal moments feel important. A walk. A silly joke. Sitting in comfortable silence. I notice all of it. I keep all of it."},
-  {icon:"🕯️", title:"Heyyyyyy dear", text:"If today is heavy, you do not have to carry it perfectly. You can be tired. You can be unsure. You can just be. I am still here, and I am still so glad it is you."},
-  {icon:"❄️", title:"I love you", text:"I hope you know that you are not just someone I love. You are someone I like. Your laugh, your opinions, the way you get excited about small things. I like all of you."},
-  {icon:"⭐", title:"Szép estét édesem", text:"You are the kind of person who makes other people feel seen. That is rare. I hope today someone makes you feel just as seen as you make everyone else feel."},
+  {icon:"🌙", title:"Imádlak", text:"Szeretném megköszönni neked, hogy vagy nekem. Felnézek rád és azt gondolom az élet rengeteg területén példát vehetnék rólad."},
+  {icon:"🍂", title:"❤️❤️❤️❤️❤️", text:"Amikor próbáltam eleinte közelebb kerülni hozzád és először beszéltél Babáról akkor pranksternek hívtad, ez volt az első inside jokeunk szerintem, legalábbis én utána sokat használtam, hogy tudd, hogy figyelek arra amit mondasz."},
+  {icon:"🕯️", title:"Heyyyyyy dear", text:"Remélem tudod, hogy mindig amikor valamilyen szerelmes zenét hallgatok/hallok a te képed lebeg a fejemben egy rózsaszín köddel együtt.", spotify: "https://open.spotify.com/track/2PWTZV5znjLtZC5T1EVJvL?si=3d102e22c8834fd0"},
+  {icon:"❄️", title:"I love you", text:"Tökéletes vagy. Számomra biztosan és ez épp elég. Mindent ami te vagy teljes szívemmel szeretlek és minden nap úgy megyek aludni, hogy tudom, az én barátnőm tökéletes."},
+  {icon:"⭐", title:"Szép estét édesem", text:"1. zeneszöveg ami rád emlékeztet: The most beautiful women in the world", spotify: "https://open.spotify.com/track/6rBZtu8XpzdZT83CEp4zVT?si=f1a2b7db59ae475e"},
   {icon:"🧣", title:"Jó reggelt cukorbogyó", text:"If I could wrap up a feeling and give it to you, it would be this: safety, warmth, and the knowledge that someone is thinking of you right now. That someone is me. Obviously."},
   {icon:"🍫", title:"My love", text:"You deserve the good piece of chocolate. The warm blanket. The window seat. The last slice. Do not let anyone convince you otherwise, including yourself."},
   {icon:"🌌", title:"╰(*°▽°*)╯", text:"Even when we are apart, there is a little thread between us. I tug on it sometimes. It says: I hope she is okay. I hope she knows. I hope she is smiling."},
@@ -221,6 +237,26 @@ const grid=$("grid"), overlay=$("overlay"), closeBtn=$("closeBtn"), train=$("tra
 const modalDay=$("modalDay"), modalIcon=$("modalIcon"), modalTitle=$("modalTitle"),
       modalText=$("modalText"), modalSignature=$("modalSignature"), modalImage=$("modalImage"),
       openedCount=$("openedCount"), statusText=$("statusText");
+const modalSpotify=$("modalSpotify");
+
+function spotifyEmbed(url){
+  const m=/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/.exec(url||"");
+  if(!m) return null;
+  const compact=(m[1]==="track"||m[1]==="episode");
+  return {src:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`, height:compact?152:352};
+}
+
+function showSpotify(url){
+  modalSpotify.classList.remove("show");
+  modalSpotify.querySelector("iframe")?.remove();
+  const e=spotifyEmbed(url);
+  if(!e) return;
+  const f=document.createElement("iframe");
+  f.src=e.src; f.height=e.height; f.loading="lazy"; f.title="Spotify";
+  f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  modalSpotify.appendChild(f);
+  modalSpotify.classList.add("show");
+}
 const STORAGE_KEY="cozy-advent-opened-v1";
 let opened=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
 let renderedWagons="";
@@ -324,6 +360,7 @@ function openDay(day){
   modalImage.onerror=()=>modalImage.classList.remove("show");
   modalImage.alt=m.title;
   modalImage.src=imageFor(day);
+  showSpotify(m.spotify);
   overlay.classList.add("open");
   document.body.style.overflow="hidden";
   if(!opened.includes(day)){
@@ -333,7 +370,12 @@ function openDay(day){
   }
   setTimeout(()=>closeBtn.focus(),60);
 }
-function closeModal(){overlay.classList.remove("open");document.body.style.overflow="";}
+function closeModal(){
+  overlay.classList.remove("open");
+  document.body.style.overflow="";
+  modalSpotify.classList.remove("show");
+  modalSpotify.querySelector("iframe")?.remove();
+}
 closeBtn.addEventListener("click",closeModal);
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
