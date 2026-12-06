@@ -171,7 +171,7 @@
 
   <div class="calendar-header">
     <h2>December</h2>
-    <div class="progress"><strong><span id="openedCount">0</span> / 24</strong> little notes opened</div>
+    <div class="progress"><strong><span id="openedCount">0</span> / 24</strong> ablakot nyitottál ki eddig</div>
   </div>
   <section class="grid" id="grid" aria-label="Advent calendar"></section>
   <footer class="footer">Itt kéne kreditet adnom a perplexitynek de amúgy nem ő szeret hanem én szóval szeretlek <3</footer>
@@ -342,7 +342,7 @@ function render(){
     btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
     btn.innerHTML=`<span class="shine"></span><span class="num">${String(day).padStart(2,"0")}</span>
       <span class="icon">${unlocked?messages[day-1].icon:"🔒"}</span>
-      <span class="label">${isToday?"today":unlocked?(opened.includes(day)?"opened":"open me"):"locked"}</span>`;
+      <span class="label">${isToday?"today":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
     if(unlocked) btn.addEventListener("click",()=>openDay(day));
     grid.appendChild(btn);
   }
