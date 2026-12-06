@@ -331,13 +331,7 @@ const LOCO_SVG=`
     train.style.animation="ride 20s linear infinite";
     fitTrain();
   }
-  const width=train.scrollWidth;
-  train.style.setProperty("--train-w",width+"px");
-  const dist=window.innerWidth+width;
-  train.style.animation="none"; void train.offsetWidth;
-  train.style.animation=`ride ${Math.max(10,dist/TRAIN_SPEED)}s linear infinite`;
-}
-
+  
 function render(){
   grid.innerHTML="";
   const today=startOfDay(new Date()), start=startOfDay(START_DATE);
