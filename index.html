@@ -270,9 +270,9 @@ const imageFor=day=>messages[day-1].image||`images/day-${day}.jpg`;
 function updateStatus(){
   const n=unlockedCount();
   if(UNLOCK_ALL) return statusText.textContent="Preview mode — every day is open";
-  if(daysSinceStart()<0) return statusText.textContent="The calendar begins on December 1st";
-  if(n>=24) return statusText.textContent="All 24 notes are open — Merry Christmas ♥";
-  statusText.textContent=`Day ${n} is waiting for you`;
+  if(daysSinceStart()<0) return statusText.textContent="A kalendárium December elsején kezdődik";
+  if(n>=24) return statusText.textContent="Mind a 24 ablakot kinyitottad, boldog karácsonyt! ♥";
+  statusText.textContent=`A(z) ${n}. napi üzenet rád vár`;
 }
 
 const LOCO_SVG=`
