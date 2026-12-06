@@ -209,7 +209,7 @@ const messages = [
   {icon:"🕯️", title:"Heyyyyyy dear", text:"Remélem tudod, hogy mindig amikor valamilyen szerelmes zenét hallgatok/hallok a te képed lebeg a fejemben egy rózsaszín köddel együtt.", spotify: "https://open.spotify.com/track/2PWTZV5znjLtZC5T1EVJvL?si=3d102e22c8834fd0"},
   {icon:"❄️", title:"I love you", text:"Tökéletes vagy. Számomra biztosan és ez épp elég. Mindent ami te vagy teljes szívemmel szeretlek és minden nap úgy megyek aludni, hogy tudom, az én barátnőm tökéletes."},
   {icon:"⭐", title:"Szép estét édesem", text:"1. zeneszöveg ami rád emlékeztet: The most beautiful women in the world", spotify: "https://open.spotify.com/track/6rBZtu8XpzdZT83CEp4zVT?si=f1a2b7db59ae475e"},
-  {icon:"🧣", title:"Jó reggelt cukorbogyó", text:"Remélem a sok tanulásba még belefért valamennyi alvás is és jól aludtál. Bármikor szívesen meghallgatom az álmod legyen az bármi is, szeretem hallgatni ha mesélsz.", spotify: "https://open.spotify.com/track/6dTOGsIjwBWhkTKPQIXYQt?si=6c58e985b99b4102"},
+  {icon:"🧣", title:"Jó reggelt cukorbogyó", text:"Remélem a sok tanulásba még belefért valamennyi alvás is és jól aludtál. Bármikor szívesen meghallgatom az álmod legyen az bármi is, szeretem hallgatni ha mesélsz.", spotify: "https://open.spotify.com/track/6dTOGsIjwBWhkTKPQIXYQt?si=6c58e985b99b4102", reel: "https://www.instagram.com/p/DeR_csYSk8u/?hl=en"},
   {icon:"🍫", title:"My love", text:"You deserve the good piece of chocolate. The warm blanket. The window seat. The last slice. Do not let anyone convince you otherwise, including yourself."},
   {icon:"🌌", title:"╰(*°▽°*)╯", text:"Even when we are apart, there is a little thread between us. I tug on it sometimes. It says: I hope she is okay. I hope she knows. I hope she is smiling."},
   {icon:"🎧", title:"😘😘😘", text:"I love the version of silence we have. Not the awkward kind. The kind where I can hear you breathing and think, oh. This is what peace sounds like."},
@@ -293,13 +293,13 @@ const LOCO_SVG=`
   <circle cx="22" cy="84" r="3" fill="#cfd8d2"/><circle cx="62" cy="84" r="3" fill="#cfd8d2"/>
   <text x="50" y="10" font-size="14">🎅</text>
 </svg>`;
-  
+
   function fitTrain(){
     const width=train.scrollWidth;
     train.style.setProperty("--train-w",width+"px");
     train.style.animationDuration=Math.max(10,(window.innerWidth+width)/TRAIN_SPEED)+"s";
   }
-  
+
   function renderTrain(){
     const list=[...opened].sort((a,b)=>a-b);
     const key=list.join(",");
@@ -335,7 +335,7 @@ const LOCO_SVG=`
     train.style.animation="ride 20s linear infinite";
     fitTrain();
   }
-  
+
 function render(){
   grid.innerHTML="";
   const today=startOfDay(new Date()), start=startOfDay(START_DATE);
@@ -343,10 +343,10 @@ function render(){
     const date=new Date(start); date.setDate(start.getDate()+day-1);
     const unlocked=canOpen(day), isToday=date.getTime()===today.getTime();
     const btn=document.createElement("button");
-    btn.className="day"+(unlocked?"":" locked")+(isToday?" mai ablak":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
+    btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
     btn.innerHTML=`<span class="shine"></span><span class="num">${String(day).padStart(2,"0")}</span>
       <span class="icon">${unlocked?messages[day-1].icon:"🔒"}</span>
-      <span class="label">${isToday?"today":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
+      <span class="label">${isToday?"mai ablak":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
     if(unlocked) btn.addEventListener("click",()=>openDay(day));
     grid.appendChild(btn);
   }
