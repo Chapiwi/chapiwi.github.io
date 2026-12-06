@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Slop adventi kalendárium csak neked</title>
+<title>Adventi kalendárium csak neked</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -141,7 +141,7 @@
 <main class="wrap">
   <header>
     <div class="ornament">✦ · ✦ · ✦</div>
-    <h1>Adventi<span>AI slop</span><br>Kalendárium</h1>
+    <h1>Adventi<span>Kalendárium</span><br></h1>
     <p class="subtitle">A dizájnhoz sajnos nem igazán értek és webprogramozás tantárgyam csak a következő félévben lesz szóval nem mondom, hogy én egyedül de közösen az AI-jal csináltunk neked egy személyreszabott adventi kalendáriumot.❤️</p>
     <div class="status"><span class="dot"></span><span id="statusText">Loading the stars…</span></div>
   </header>
@@ -168,13 +168,13 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="close" id="closeBtn" aria-label="Close message">✕</button>
-    <div class="day-tag" id="modalDay">Day 1</div>
+    <div class="day-tag" id="modalDay">1. nap</div>
     <div class="big-icon" id="modalIcon">☕</div>
     <img class="photo" id="modalImage" alt="">
-    <h3 id="modalTitle">A small note</h3>
+    <h3 id="modalTitle">small note</h3>
     <p id="modalText"></p>
-    <div class="signature" id="modalSignature">— always yours</div>
-    <div class="tiny">come back tomorrow for another one</div>
+    <div class="signature" id="modalSignature">— szeretlek, legyen szép napod</div>
+    <div class="tiny">és remélem hamarosan találkozunk</div>
   </div>
 </div>
 
@@ -184,20 +184,20 @@
    or set image:"images/whatever.jpg" on a message. */
 const START_DATE = new Date(2026, 11, 1);
 const UNLOCK_ALL = false;
-const SIGNATURE = "— always yours";
-const TRAIN_SPEED = 85; // pixels per second (lower = slower)
+const SIGNATURE = "— szeretlek, legyen szép napod";
+const TRAIN_SPEED = 80; // pixels per second (lower = slower)
 
 const messages = [
-  {icon:"☕", title:"The first little thing", text:"I hope today feels soft. Like the first sip of something warm, or waking up before your alarm and realizing you can stay in bed a little longer. You deserve gentle days."},
-  {icon:"🌙", title:"You are my favorite quiet", text:"Some people make noise everywhere they go. You make the world feel quieter in the best way. Being next to you feels like coming home and finding the light left on."},
-  {icon:"🍂", title:"Ordinary magic", text:"You have this way of making normal moments feel important. A walk. A silly joke. Sitting in comfortable silence. I notice all of it. I keep all of it."},
-  {icon:"🕯️", title:"A tiny reminder", text:"If today is heavy, you do not have to carry it perfectly. You can be tired. You can be unsure. You can just be. I am still here, and I am still so glad it is you."},
-  {icon:"❄️", title:"My favorite person", text:"I hope you know that you are not just someone I love. You are someone I like. Your laugh, your opinions, the way you get excited about small things. I like all of you."},
-  {icon:"⭐", title:"You shine, obviously", text:"You are the kind of person who makes other people feel seen. That is rare. I hope today someone makes you feel just as seen as you make everyone else feel."},
-  {icon:"🧣", title:"Warmth", text:"If I could wrap up a feeling and give it to you, it would be this: safety, warmth, and the knowledge that someone is thinking of you right now. That someone is me. Obviously."},
-  {icon:"🍫", title:"A sweet thought", text:"You deserve the good piece of chocolate. The warm blanket. The window seat. The last slice. Do not let anyone convince you otherwise, including yourself."},
-  {icon:"🌌", title:"Across the distance", text:"Even when we are apart, there is a little thread between us. I tug on it sometimes. It says: I hope she is okay. I hope she knows. I hope she is smiling."},
-  {icon:"🎧", title:"Our kind of quiet", text:"I love the version of silence we have. Not the awkward kind. The kind where I can hear you breathing and think, oh. This is what peace sounds like."},
+  {icon:"☕", title:"Szia szívem", text:"aa"},
+  {icon:"🌙", title:"Imádlak", text:"Some people make noise everywhere they go. You make the world feel quieter in the best way. Being next to you feels like coming home and finding the light left on."},
+  {icon:"🍂", title:"❤️❤️❤️❤️❤️", text:"You have this way of making normal moments feel important. A walk. A silly joke. Sitting in comfortable silence. I notice all of it. I keep all of it."},
+  {icon:"🕯️", title:"Heyyyyyy dear", text:"If today is heavy, you do not have to carry it perfectly. You can be tired. You can be unsure. You can just be. I am still here, and I am still so glad it is you."},
+  {icon:"❄️", title:"I love you", text:"I hope you know that you are not just someone I love. You are someone I like. Your laugh, your opinions, the way you get excited about small things. I like all of you."},
+  {icon:"⭐", title:"Szép estét édesem", text:"You are the kind of person who makes other people feel seen. That is rare. I hope today someone makes you feel just as seen as you make everyone else feel."},
+  {icon:"🧣", title:"Jó reggelt cukorbogyó", text:"If I could wrap up a feeling and give it to you, it would be this: safety, warmth, and the knowledge that someone is thinking of you right now. That someone is me. Obviously."},
+  {icon:"🍫", title:"My love", text:"You deserve the good piece of chocolate. The warm blanket. The window seat. The last slice. Do not let anyone convince you otherwise, including yourself."},
+  {icon:"🌌", title:"╰(*°▽°*)╯", text:"Even when we are apart, there is a little thread between us. I tug on it sometimes. It says: I hope she is okay. I hope she knows. I hope she is smiling."},
+  {icon:"🎧", title:"😘😘😘", text:"I love the version of silence we have. Not the awkward kind. The kind where I can hear you breathing and think, oh. This is what peace sounds like."},
   {icon:"🌿", title:"Slow growth", text:"You are becoming more yourself every day, and it is beautiful to watch. Not because you need to change. Because you keep choosing to grow. I am proud of you."},
   {icon:"💌", title:"A letter, sort of", text:"If I wrote you a letter every day, they would all say the same thing in different ways: I am so lucky. I am so proud. I am so in love with the person you are."},
   {icon:"🫶", title:"A soft place", text:"I want to be a soft place for you. Not a place where you have to be impressive or funny or fine. Just a place where you can put everything down for a while."},
