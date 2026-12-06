@@ -101,7 +101,7 @@
   .day.today{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,212,121,.3),0 0 28px rgba(255,212,121,.16)}
   .day.today .label{color:var(--gold)}
   .day.opened{border-color:rgba(255,158,196,.3)}
-  .day.opened::after{content:"";position:absolute;top:9px;right:10px;width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 9px var(--pink)}
+  .day.new::after{content:"";position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 9px var(--pink);animation:pulse 2s infinite}
   .footer{text-align:center;color:#6f8c7e;font-size:.7rem;line-height:2;margin-top:44px}
   .footer .heart{color:var(--pink)}
 
@@ -339,8 +339,7 @@ function render(){
     const date=new Date(start); date.setDate(start.getDate()+day-1);
     const unlocked=canOpen(day), isToday=date.getTime()===today.getTime();
     const btn=document.createElement("button");
-    btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"");
-    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
+    btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");    btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
     btn.innerHTML=`<span class="shine"></span><span class="num">${String(day).padStart(2,"0")}</span>
       <span class="icon">${unlocked?messages[day-1].icon:"🔒"}</span>
       <span class="label">${isToday?"today":unlocked?(opened.includes(day)?"opened":"open me"):"locked"}</span>`;
