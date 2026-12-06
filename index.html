@@ -271,6 +271,7 @@ function updateStatus(){
   if(UNLOCK_ALL) return statusText.textContent="Preview mode — every day is open";
   if(daysSinceStart()<0) return statusText.textContent="A kalendárium December elsején kezdődik";
   if(n>=24) return statusText.textContent="Mind a 24 ablakot kinyitottad, boldog karácsonyt! ♥";
+  if(opened.includes(n)) return statusText.textContent="Gyere vissza holnap is, hogy kinyiss egy újabb ablakot!";
   statusText.textContent=`A(z) ${n}. napi üzenet rád vár`;
 }
 
