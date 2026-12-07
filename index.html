@@ -397,7 +397,7 @@ function render(){
     btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
     btn.innerHTML=`<span class="shine"></span><span class="num">${String(day).padStart(2,"0")}</span>
       <span class="icon">${unlocked?messages[day-1].icon:"🔒"}</span>
-      <span class="label">${isToday?"today":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
+      <span class="label">${isToday?"mai ablak":unlocked?(opened.includes(day)?"felnyitva":"nyiss ki"):"zárolva"}</span>`;
     if(unlocked) btn.addEventListener("click",()=>openDay(day));
     grid.appendChild(btn);
   }
@@ -408,7 +408,7 @@ function render(){
 
 function openDay(day){
   const m=messages[day-1];
-  modalDay.textContent=`Day ${String(day).padStart(2,"0")}`;
+  modalDay.textContent=`${String(day).padStart(2,"0")}. nap`;
   modalIcon.textContent=m.icon;
   modalTitle.textContent=m.title;
   modalText.textContent=m.text;
