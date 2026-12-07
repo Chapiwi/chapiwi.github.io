@@ -392,6 +392,7 @@ function render(){
   for(let day=1;day<=24;day++){
     const date=new Date(start); date.setDate(start.getDate()+day-1);
     const unlocked=canOpen(day), isToday=date.getTime()===today.getTime();
+    if(!unlocked) continue;
     const btn=document.createElement("button");
     btn.className="day"+(unlocked?"":" locked")+(isToday?" today":"")+(opened.includes(day)?" opened":"")+(unlocked&&!opened.includes(day)?" new":"");
     btn.setAttribute("aria-label",unlocked?`Open day ${day}`:`Day ${day} is locked`);
