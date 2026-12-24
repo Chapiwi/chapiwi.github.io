@@ -14,6 +14,7 @@
     --w:108px; --photo-h:90px;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   body{
     margin:0;min-height:100vh;color:var(--cream);font-family:"DM Mono",monospace;
     background:
@@ -43,6 +44,7 @@
   .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2s infinite}
   @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
 
+
   /* ===== Train: one wagon per opened window ===== */
   .scene{position:relative;height:190px;margin:26px 0 0;overflow:hidden;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
@@ -55,9 +57,11 @@
     animation:sleep 1.2s linear infinite}
   @keyframes sleep{to{background-position:-22px 0}}
 
+
   .train{position:absolute;left:0;bottom:17px;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:7px;
     width:max-content;animation:ride 20s linear infinite;will-change:transform}
   @keyframes ride{from{transform:translateX(calc(var(--train-w,600px) * -1))}to{transform:translateX(100vw)}}
+
 
   .loco{flex:none;width:128px;height:100px;overflow:visible}
   .wheel-s{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
@@ -65,6 +69,7 @@
   .puff{fill:#e9f3ec;opacity:0;transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite}
   .puff:nth-of-type(2){animation-delay:.7s}.puff:nth-of-type(3){animation-delay:1.4s}
   @keyframes puff{0%{opacity:.8;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-50px,-60px) scale(1.7)}}
+
 
   .wagon{flex:none;position:relative;width:auto;min-width:84px;height:auto;margin-bottom:6px;
     border-radius:8px 8px 5px 5px;border:2px solid rgba(255,255,255,.18);
@@ -79,6 +84,7 @@
   .wagon .w1{left:14px}.wagon .w2{right:14px}
   @keyframes bob{to{transform:translateY(-1.5px)}}
   .wagon:nth-child(even){animation-delay:.25s}
+
 
   .calendar-header{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:20px 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
   .calendar-header h2{font-family:"Fraunces",serif;font-size:1.55rem;margin:0}
@@ -105,6 +111,7 @@
   .footer{text-align:center;color:#6f8c7e;font-size:.7rem;line-height:2;margin-top:44px}
   .footer .heart{color:var(--pink)}
 
+
   .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(2,8,6,.82);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
   .overlay.open{opacity:1;visibility:visible}
   .modal{width:min(560px,100%);max-height:92vh;overflow-y:auto;position:relative;border:1px solid rgba(142,240,176,.3);border-radius:20px;padding:38px 34px 32px;text-align:center;
@@ -115,6 +122,8 @@
   .big-icon{font-size:2.8rem;margin:16px 0 10px}
   .photo{display:none;width:auto;max-width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:14px;margin:6px auto 20px;border:1px solid rgba(255,212,121,.35);box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .photo.show{display:block}
+  .photo.reveal{animation:photoReveal .9s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes photoReveal{from{opacity:0;transform:scale(.6) rotate(-4deg);filter:brightness(2.2)}to{opacity:1;transform:none;filter:none}}
   .modal h3{font-family:"Fraunces",serif;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;margin:0 0 18px}
   .modal p{font-family:"Fraunces",serif;font-size:1.15rem;line-height:1.75;color:#dfe8df;margin:0;white-space:pre-line}
   .signature{margin-top:24px;font-size:.72rem;letter-spacing:.1em;color:var(--pink)}
@@ -137,6 +146,7 @@
   @keyframes eq{to{transform:scaleY(.35)}}
   .spotify iframe{display:block;width:100%;border:0;border-radius:12px}
 
+
   .reel{display:none;margin-top:26px;padding:14px;border-radius:18px;text-align:center;
     border:1px solid rgba(255,158,196,.3);
     background:linear-gradient(160deg,rgba(255,158,196,.12),rgba(255,212,121,.07));
@@ -151,6 +161,57 @@
   .reel iframe{display:block;width:100%;max-width:360px;height:600px;margin:0 auto;border:0;border-radius:14px;background:#000}
   .reel a{display:inline-block;margin-top:12px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px dashed rgba(255,212,121,.5)}
 
+
+  /* ===== Gift box (today's picture) ===== */
+  .gift-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;min-height:190px;margin:8px 0 22px}
+  .gift{position:relative;width:150px;height:150px;border:0;background:none;padding:0;cursor:pointer;
+    animation:giftFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}
+  .gift:focus-visible{outline:2px solid var(--gold);outline-offset:8px;border-radius:12px}
+  .gift .p{position:absolute;display:block}
+  .gift .body-l,.gift .body-r{bottom:0;height:90px;background:linear-gradient(180deg,#d6455a,#9c2f3f)}
+  .gift .body-l{left:10px;width:55px;border-radius:6px 0 0 6px}
+  .gift .body-r{left:85px;width:55px;border-radius:0 6px 6px 0}
+  .gift .stripe{left:65px;bottom:0;width:20px;height:90px;background:linear-gradient(90deg,#e6b94f,#ffd479,#e6b94f)}
+  .gift .lid{left:0;top:26px;width:150px;height:38px;border-radius:7px;background:linear-gradient(180deg,#e8566b,#b13245);box-shadow:0 4px 8px rgba(0,0,0,.25)}
+  .gift .lid::after{content:"";position:absolute;left:65px;top:0;width:20px;height:100%;background:linear-gradient(90deg,#e6b94f,#ffd479,#e6b94f)}
+  .gift .bow{left:55px;top:-6px;width:40px;text-align:center;font-size:2.4rem;line-height:1}
+  .gift-hint{margin-top:12px;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);animation:pulse 2s infinite}
+  @keyframes giftFloat{50%{transform:translateY(-6px)}}
+  .gift.shake{animation:giftShake .9s ease-in-out}
+  @keyframes giftShake{
+    0%,100%{transform:rotate(0) scale(1)}
+    10%{transform:rotate(-8deg) scale(1.04)}
+    20%{transform:rotate(8deg) scale(1.06)}
+    30%{transform:rotate(-10deg) scale(1.08)}
+    40%{transform:rotate(10deg) scale(1.1)}
+    50%{transform:rotate(-12deg) scale(1.12)}
+    60%{transform:rotate(12deg) scale(1.14)}
+    80%{transform:rotate(-6deg) scale(1.16)}
+  }
+  .gift.burst{animation:none;pointer-events:none}
+  .gift.burst .p{animation:pieceFall 1.05s cubic-bezier(.4,.1,.7,1) forwards;animation-delay:var(--d,0s)}
+  @keyframes pieceFall{
+    0%{transform:translate(0,0) rotate(0);opacity:1}
+    25%{transform:translate(calc(var(--x) * .5),-46px) rotate(calc(var(--r) * .3));opacity:1}
+    100%{transform:translate(var(--x),260px) rotate(var(--r));opacity:0}
+  }
+
+
+  /* ===== Riddle (day 24) ===== */
+  .riddle p{margin-bottom:22px}
+  #riddleForm{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  #riddleInput{flex:1 1 200px;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid rgba(142,240,176,.35);
+    background:rgba(7,18,15,.7);color:var(--cream);font:inherit;font-size:1rem;text-align:center;letter-spacing:.06em}
+  #riddleInput:focus{outline:2px solid var(--gold);outline-offset:2px}
+  #riddleForm button{padding:12px 20px;border-radius:12px;border:1px solid rgba(255,212,121,.6);
+    background:linear-gradient(180deg,rgba(255,212,121,.25),rgba(255,212,121,.1));color:var(--gold);
+    font:inherit;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  #riddleForm button:hover{filter:brightness(1.2)}
+  .riddle-msg{min-height:1.4em;margin-top:14px;font-size:.78rem;color:var(--pink)}
+  #riddleInput.wrong{animation:inputShake .45s;border-color:var(--pink)}
+  @keyframes inputShake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+
   @media (max-width:760px){
     :root{--w:88px;--photo-h:64px}
     .wrap{width:min(94vw,620px);padding-top:14px}
@@ -161,7 +222,7 @@
     .reel iframe{height:560px}
   }
   @media (max-width:380px){.grid{gap:7px}.day .label{display:none}}
-  @media (prefers-reduced-motion:reduce){.train,.sleepers,.wheel-s,.puff,.wagon,.wagon .w{animation:none}.train{transform:translateX(10px)}}
+  @media (prefers-reduced-motion:reduce){.train,.sleepers,.wheel-s,.puff,.wagon,.wagon .w,.gift{animation:none}.train{transform:translateX(10px)}}
 </style>
 </head>
 <body>
@@ -174,6 +235,7 @@
     <div class="status"><span class="dot"></span><span id="statusText">Töltődnek az ablakok…</span></div>
   </header>
 
+
   <div class="scene">
     <svg class="hills" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 80 L0 50 Q150 6 300 45 T600 40 T900 48 T1200 34 L1200 80Z" fill="#0d2a1f"/>
@@ -185,6 +247,7 @@
     <div class="train" id="train" aria-label="Christmas train"></div>
   </div>
 
+
   <div class="calendar-header">
     <h2>December</h2>
     <div class="progress"><strong><span id="openedCount">0</span> / 24</strong> ablakot nyitottál ki eddig</div>
@@ -193,11 +256,22 @@
   <footer class="footer">Itt kéne kreditet adnom a perplexitynek de amúgy nem ő szeret hanem én szóval szeretlek <3</footer>
 </main>
 
+
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="close" id="closeBtn" aria-label="Close message">✕</button>
     <div class="day-tag" id="modalDay">1. nap</div>
     <div class="big-icon" id="modalIcon">☕</div>
+    <div class="gift-stage" id="giftStage" hidden>
+      <button class="gift" id="gift" type="button" aria-label="Kattints a meglepetés kinyitásához">
+        <span class="p lid" style="--x:-40px;--r:-38deg;--d:0s"></span>
+        <span class="p bow" style="--x:46px;--r:70deg;--d:0s">🎀</span>
+        <span class="p body-l" style="--x:-96px;--r:-72deg;--d:.08s"></span>
+        <span class="p body-r" style="--x:96px;--r:72deg;--d:.08s"></span>
+        <span class="p stripe" style="--x:12px;--r:18deg;--d:.16s"></span>
+      </button>
+      <div class="gift-hint" id="giftHint">Kattints rám!</div>
+    </div>
     <img class="photo" id="modalImage" alt="">
     <h3 id="modalTitle">❤️</h3>
     <p id="modalText"></p>
@@ -212,6 +286,23 @@
   </div>
 </div>
 
+
+<div class="overlay" id="riddleOverlay" role="dialog" aria-modal="true" aria-labelledby="riddleHeading">
+  <div class="modal riddle">
+    <button class="close" id="riddleClose" aria-label="Bezárás">✕</button>
+    <div class="day-tag">24. nap</div>
+    <div class="big-icon">🔐</div>
+    <h3 id="riddleHeading"></h3>
+    <p id="riddleBody"></p>
+    <form id="riddleForm" autocomplete="off">
+      <input id="riddleInput" type="text" placeholder="Ide írd a kódot…" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Titkos kód">
+      <button type="submit">Kinyitom</button>
+    </form>
+    <div class="riddle-msg" id="riddleMsg" aria-live="polite"></div>
+  </div>
+</div>
+
+
 <script>
 /* ===== CUSTOMIZE HERE =====
    Photos: put them in an "images" folder as day-1.jpg ... day-24.jpg
@@ -223,6 +314,11 @@ const UNLOCK_ALL = false;
 const SIGNATURE = "— szeretlek, legyen szép napod";
 const TRAIN_SPEED = 80; // pixels per second (lower = slower)
 
+/* ===== Riddle for the last window ===== */
+const RIDDLE_DAY = 24;
+const RIDDLE_TITLE = "A mai nap kóddal védett amit a következő feladványból kell kitalálnod.";
+const RIDDLE_TEXT = `IDE ÍRD A TALÁNYT`;
+const SECRET_CODE = ["IDE ÍRD A KÓDOT"]; // több elfogadott válasz is megadható: ["egyik","másik"]
 const messages = [
   {icon:"☕", title:"Szia szívem", text:"Hihi itt még nem is voltunk együtt de már elpirultam tőled. Arra gondoltam, hogy alapvetően a képről írnék minden nap neked alkalmanként meglepetésekkel."},
   {icon:"🌙", title:"Imádlak", text:"Szeretném megköszönni neked, hogy vagy nekem. Felnézek rád és azt gondolom az élet rengeteg területén példát vehetnék rólad."},
@@ -283,6 +379,10 @@ const modalDay=$("modalDay"), modalIcon=$("modalIcon"), modalTitle=$("modalTitle
       openedCount=$("openedCount"), statusText=$("statusText");
 const modalSpotify=$("modalSpotify");
 const modalReel=$("modalReel");
+const giftStage=$("giftStage"), giftEl=$("gift"), giftHint=$("giftHint");
+const riddleOverlay=$("riddleOverlay"), riddleClose=$("riddleClose"), riddleHeading=$("riddleHeading"),
+      riddleBody=$("riddleBody"), riddleForm=$("riddleForm"), riddleInput=$("riddleInput"), riddleMsg=$("riddleMsg");
+
 
 function spotifyEmbed(url){
   const m=/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/.exec(url||"");
@@ -290,6 +390,7 @@ function spotifyEmbed(url){
   const compact=(m[1]==="track"||m[1]==="episode");
   return {src:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`, height:compact?152:352};
 }
+
 
 function showSpotify(url){
   modalSpotify.classList.remove("show");
@@ -303,6 +404,7 @@ function showSpotify(url){
   modalSpotify.classList.add("show");
 }
 
+
 function reelEmbed(url){
   const m=/instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(reels?|p|tv)\/([A-Za-z0-9_-]+)/.exec(url||"");
   if(!m) return null;
@@ -310,11 +412,13 @@ function reelEmbed(url){
   return {src:`https://www.instagram.com/${kind}/${m[2]}/embed`, link:`https://www.instagram.com/${kind}/${m[2]}/`};
 }
 
+
 function clearReel(){
   modalReel.classList.remove("show");
   modalReel.querySelector("iframe")?.remove();
   modalReel.querySelector("a")?.remove();
 }
+
 
 function showReel(url){
   clearReel();
@@ -330,15 +434,29 @@ function showReel(url){
   modalReel.classList.add("show");
 }
 
+
 const STORAGE_KEY="cozy-advent-opened-v1";
+const UNWRAP_KEY="cozy-advent-unwrapped-v1";
+const SOLVED_KEY="cozy-advent-solved-v1";
 let opened=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+let unwrapped=JSON.parse(localStorage.getItem(UNWRAP_KEY)||"[]");
+let solved=localStorage.getItem(SOLVED_KEY)==="1";
 let renderedWagons="";
+let currentDay=0;
+
 
 const startOfDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const daysSinceStart=()=>Math.floor((startOfDay(new Date())-startOfDay(START_DATE))/86400000);
 const unlockedCount=()=>Math.min(24,Math.max(0,daysSinceStart()+1));
 const canOpen=day=>UNLOCK_ALL||day<=unlockedCount();
+const todayNumber=()=>{const d=daysSinceStart()+1;return d>=1&&d<=24?d:0;};
 const imageFor=day=>messages[day-1].image||`images/day-${day}.jpg`;
+
+/* The gift box covers today's picture until it has been unwrapped.
+   To use it for every window on first open, change the line to:
+   const isGiftPending=day=>!unwrapped.includes(day); */
+const isGiftPending=day=>day===todayNumber()&&!unwrapped.includes(day);
+
 
 function updateStatus(){
   const n=unlockedCount();
@@ -348,6 +466,7 @@ function updateStatus(){
   if(opened.includes(n)) return statusText.textContent="Gyere vissza holnap is, hogy kinyiss egy újabb ablakot!";
   statusText.textContent=`A(z) ${n}. napi üzenet rád vár`;
 }
+
 
 const LOCO_SVG=`
 <svg class="loco" viewBox="-4 0 120 100" aria-hidden="true">
@@ -368,15 +487,17 @@ const LOCO_SVG=`
   <text x="50" y="10" font-size="14">🎅</text>
 </svg>`;
 
+
 function fitTrain(){
   const width=train.scrollWidth;
   train.style.setProperty("--train-w",width+"px");
   train.style.animationDuration=Math.max(10,(window.innerWidth+width)/TRAIN_SPEED)+"s";
 }
 
+
 function renderTrain(){
   const list=[...opened].sort((a,b)=>a-b);
-  const key=list.join(",");
+  const key=list.join(",")+"|"+list.filter(isGiftPending).join(",");
   if(key===renderedWagons) return;
   renderedWagons=key;
   train.innerHTML=LOCO_SVG;
@@ -388,15 +509,19 @@ function renderTrain(){
     w.setAttribute("aria-label",`Wagon for day ${day}: ${m.title}`);
     const frame=document.createElement("span");
     frame.className="frame";
-    const img=new Image();
-    img.alt=m.title;
-    img.onload=()=>{
-      frame.style.width=`calc(var(--photo-h) * ${img.naturalWidth/img.naturalHeight})`;
-      fitTrain();
-    };
-    img.onerror=()=>{frame.textContent=m.icon;fitTrain();};
-    img.src=imageFor(day);
-    frame.appendChild(img);
+    if(isGiftPending(day)){
+      frame.textContent="🎁";
+    }else{
+      const img=new Image();
+      img.alt=m.title;
+      img.onload=()=>{
+        frame.style.width=`calc(var(--photo-h) * ${img.naturalWidth/img.naturalHeight})`;
+        fitTrain();
+      };
+      img.onerror=()=>{frame.textContent=m.icon;fitTrain();};
+      img.src=imageFor(day);
+      frame.appendChild(img);
+    }
     const tag=document.createElement("span");
     tag.className="tag";
     tag.textContent=`${day}. nap`;
@@ -409,6 +534,7 @@ function renderTrain(){
   train.style.animation="ride 20s linear infinite";
   fitTrain();
 }
+
 
 function render(){
   grid.innerHTML="";
@@ -431,18 +557,106 @@ function render(){
   renderTrain();
 }
 
+
+/* ===== Gift box ===== */
+function markUnwrapped(day){
+  if(!unwrapped.includes(day)){
+    unwrapped.push(day);
+    localStorage.setItem(UNWRAP_KEY,JSON.stringify(unwrapped));
+  }
+  render();
+}
+
+function setupGift(day){
+  modalImage.removeAttribute("src");
+  giftEl.className="gift";
+  giftHint.hidden=false;
+  giftStage.hidden=false;
+  const pre=new Image();
+  pre.onerror=()=>{ if(currentDay===day){giftStage.hidden=true;} markUnwrapped(day); };
+  pre.src=imageFor(day);
+  giftEl.onclick=()=>unwrap(day);
+}
+
+function unwrap(day){
+  if(giftEl.classList.contains("shake")||giftEl.classList.contains("burst")) return;
+  giftHint.hidden=true;
+  giftEl.classList.add("shake");
+  setTimeout(()=>{
+    giftEl.classList.remove("shake");
+    giftEl.classList.add("burst");
+    burstHearts();
+  },900);
+  setTimeout(()=>{
+    if(currentDay!==day||!overlay.classList.contains("open")){
+      giftEl.className="gift"; giftHint.hidden=false; return;
+    }
+    giftStage.hidden=true;
+    modalImage.classList.add("reveal");
+    modalImage.alt=messages[day-1].title;
+    modalImage.src=imageFor(day);
+    markUnwrapped(day);
+  },2000);
+}
+
+
+/* ===== Riddle ===== */
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+
+function showRiddle(){
+  riddleHeading.textContent=RIDDLE_TITLE;
+  riddleBody.textContent=RIDDLE_TEXT;
+  riddleMsg.textContent="";
+  riddleInput.value="";
+  riddleInput.classList.remove("wrong");
+  riddleOverlay.classList.add("open");
+  document.body.style.overflow="hidden";
+  setTimeout(()=>riddleInput.focus(),120);
+}
+function closeRiddle(){
+  riddleOverlay.classList.remove("open");
+  if(!overlay.classList.contains("open")) document.body.style.overflow="";
+}
+riddleForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  const answer=norm(riddleInput.value);
+  const ok=[].concat(SECRET_CODE).map(norm).includes(answer) && answer!=="";
+  if(ok){
+    solved=true;
+    localStorage.setItem(SOLVED_KEY,"1");
+    riddleMsg.textContent="Helyes! ♥";
+    burstHearts();
+    setTimeout(()=>{closeRiddle();openDay(RIDDLE_DAY);},700);
+  }else{
+    riddleMsg.textContent="Hmm, ez még nem az… próbáld újra ♥";
+    riddleInput.classList.remove("wrong"); void riddleInput.offsetWidth;
+    riddleInput.classList.add("wrong");
+    riddleInput.select();
+  }
+});
+riddleClose.addEventListener("click",closeRiddle);
+riddleOverlay.addEventListener("click",e=>{if(e.target===riddleOverlay)closeRiddle();});
+
+
 function openDay(day){
+  if(day===RIDDLE_DAY && !solved){ showRiddle(); return; }
   const m=messages[day-1];
+  currentDay=day;
   modalDay.textContent=`${String(day).padStart(2,"0")}. nap`;
   modalIcon.textContent=m.icon;
   modalTitle.textContent=m.title;
   modalText.textContent=m.text;
   modalSignature.textContent=SIGNATURE;
-  modalImage.classList.remove("show");
+  modalImage.classList.remove("show","reveal");
   modalImage.onload=()=>modalImage.classList.add("show");
   modalImage.onerror=()=>modalImage.classList.remove("show");
   modalImage.alt=m.title;
-  modalImage.src=imageFor(day);
+  if(isGiftPending(day)){
+    setupGift(day);
+  }else{
+    giftStage.hidden=true;
+    modalImage.src=imageFor(day);
+  }
   showSpotify(m.spotify);
   showReel(m.reel);
   overlay.classList.add("open");
@@ -463,7 +677,8 @@ function closeModal(){
 }
 closeBtn.addEventListener("click",closeModal);
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeRiddle();}});
+
 
 function burstHearts(){
   const icons=["♥","✦","❤","✧","♡"];
@@ -481,6 +696,7 @@ function burstHearts(){
     setTimeout(()=>el.remove(),1800);
   }
 }
+
 
 const canvas=$("snow"), ctx=canvas.getContext("2d");
 let flakes=[];
